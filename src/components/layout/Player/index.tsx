@@ -1,24 +1,32 @@
-import { useCallback, useState, useRef, type ChangeEvent } from 'react';
 import FileUpload from '../FileUpload';
-import { useAudioPlayer } from '../../hooks/useAudioPlayer';
-import style from './Player.module.css';
 import SoundEditor from '../SoundEditor';
 import Waveform from '../Waveform';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer';
+import style from './Player.module.css';
 
 function Player() {
-  const player = useAudioPlayer()
+  const player = useAudioPlayer();
+  const canUpload = player.status === 'idle' || player.status === 'error';
 
   return (
-    <div style={{ width: '100%' }}>
-      {player.status === 'idle' && <FileUpload onSelect={player.load} />} 
-      
-      {player.status == 'loading' && <p>Loading...</p>}
-      {player.status == 'error' && <p>{player.error}</p>}
+    <section className={style.player}>
+      {player.status === 'error' && (
+        <p className={style.error} role="alert">
+          {player.error}
+        </p>
+      )}
 
-      {/* <div style={{ width: '100%', height: '392px' }} id="waveContainer" /> */}
+      {canUpload && <FileUpload onSelect={player.load} />}
+
+      {player.status === 'loading' && (
+        <p className={style.status} role="status">
+          Loading…
+        </p>
+      )}
+
       {player.buffer && <Waveform buffer={player.buffer} />}
 
-      {player.status == 'ready' && (
+      {player.status === 'ready' && (
         <SoundEditor
           isPlaying={player.isPlaying}
           onPlay={player.play}
@@ -27,7 +35,7 @@ function Player() {
           onVolumeChange={player.setVolume}
         />
       )}
-    </div>
+    </section>
   );
 }
 

@@ -1,13 +1,17 @@
-import './App.css'
-import Player from './components/layout/Player'
+import Player from './components/layout/Player';
+import style from './App.module.css';
 
 function App() {
-
   return (
-    <div style={{width: '100%', height: '100%'}}>
+    <main className={style.app}>
+      <header className={style.header}>
+        <h1 className={style.title}>Audio Player</h1>
+        <p className={style.subtitle}>Upload a track to see its waveform and play it</p>
+      </header>
+
       <Player />
-    </div>
-  )
+    </main>
+  );
 }
 
-export default App
+export default App;

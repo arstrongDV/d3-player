@@ -1,4 +1,7 @@
 .waveform {
   width: 100%;
-  height: 392px;
+  height: 240px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  overflow: hidden;
 }

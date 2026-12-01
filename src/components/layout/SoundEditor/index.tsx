@@ -32,20 +32,20 @@ const SoundEditor = ({
         <button
           type="button"
           className={style.controlButton}
-          onClick={onPause}
-          disabled={!isPlaying}
-          aria-label="Pause"
+          onClick={onStop}
+          aria-label="Stop"
         >
-          <PauseIcon />
+          <StopIcon />
         </button>
 
         <button
           type="button"
           className={style.controlButton}
-          onClick={onStop}
-          aria-label="Stop"
+          onClick={onPause}
+          disabled={!isPlaying}
+          aria-label="Pause"
         >
-          <StopIcon />
+          <PauseIcon />
         </button>
       </div>
 

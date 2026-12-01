@@ -1,5 +1,5 @@
 import * as d3 from 'd3';
-import type { IOptions } from './interface';
+import type { IOptions } from '../../../type/types'
 
 class Drawer {
   private buffer: AudioBuffer;

@@ -1,5 +1,5 @@
 import './App.css'
-import Player from './components/Player'
+import Player from './components/layout/Player'
 
 function App() {
 

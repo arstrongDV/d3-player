@@ -1,5 +1,6 @@
 import { useCallback, useState, useRef, type ChangeEvent } from 'react';
 import SoundDriver from './SoundDriver';
+import FileUpload from '../FileUpload';
 
 function Player() {
   const soundController = useRef<undefined | SoundDriver>(undefined);
@@ -56,17 +57,8 @@ function Player() {
 
   return (
     <div style={{ width: '100%' }}>
-      {!isReady && (
-        <div style={{ textAlign: 'center' }}>
-          Choose a sound &nbsp;
-          <input
-            type="file"
-            name="sound"
-            onChange={uploadAudio}
-            accept="audio/*"
-          />
-        </div>
-      )}
+      {/* {!isReady && <FileUpload />} */}
+      
       {loading && 'Loading...'}
 
       <div style={{ width: '100%', height: '392px' }} id="waveContainer" />

@@ -1,0 +1,58 @@
+.soundEditor {
+  --player-accent: #03a300;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  padding: 16px 0;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+}
+
+.controlButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--player-accent);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.controlButton:hover:not(:disabled) {
+  border-color: var(--player-accent);
+  background: color-mix(in srgb, var(--player-accent) 10%, transparent);
+}
+
+.controlButton:focus-visible {
+  outline: 2px solid var(--player-accent);
+  outline-offset: 2px;
+}
+
+.controlButton:disabled {
+  color: var(--text);
+  opacity: 0.4;
+  cursor: default;
+}
+
+.volume {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.volume input {
+  width: 160px;
+  accent-color: var(--player-accent);
+}

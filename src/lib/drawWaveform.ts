@@ -3,32 +3,40 @@ import { formatTime } from './formatTime';
 
 export type WaveformOptions = {
   margin?: { top: number; right: number; bottom: number; left: number };
-  barGap?: number;    // 0..1: share of each slot left empty between bars
-  labelStep?: number; // seconds between time labels
+  barGap?: number;
+  labelStep?: number;
+  getCurrentTime?: () => number;
+  onSeek?: (seconds: number) => void;
 };
 
-// Colors come from CSS variables in index.css, so the waveform follows light/dark theme.
-// They must be applied with .style(), because SVG attributes don't understand var().
-const BAR_COLOR = 'var(--wave-bar)';
+const BAR_COLOR = '#13a30e';
 const GRID_COLOR = 'var(--wave-grid)';
 const LABEL_COLOR = 'var(--wave-label)';
+const CURSOR_COLOR = '#0e91a3';
+const TRIANGLE_W = 12;
+const TRIANGLE_H = 8;
 
 export function drawWaveform(
   container: HTMLElement,
   peaks: number[],
   duration: number,
-  options: WaveformOptions = {}
-): void {
+  options: WaveformOptions = {},
+): () => void {
     const {
-    margin = { top: 8, right: 16, bottom: 24, left: 16 },
-    barGap = 0.3,
-    labelStep = 30,
+        margin = { top: 8, right: 16, bottom: 24, left: 16 },
+        barGap = 0.3,
+        labelStep = 30,
+        getCurrentTime,
+        onSeek,
     } = options;
 
     const width = container.clientWidth;
     const height = container.clientHeight;
     const innerHeight = height - margin.top - margin.bottom;
     const centerY = margin.top + innerHeight / 2;
+
+    const clampTime = (s: number) => Math.max(0, Math.min(s, duration));
+    const toSeconds = (px: number) => clampTime(time.invert(px)); // pixels → second
 
     const x = d3.scaleBand<number>()
                 .domain(d3.range(peaks.length))
@@ -66,14 +74,13 @@ export function drawWaveform(
     grid
     .append('g')
     .selectAll('line')
-    .data(d3.range(5)) // 5 rows: top, 1/4, center, 3/4, bottom
+    .data(d3.range(5))
     .join('line')
     .attr('x1', margin.left)
     .attr('x2', width - margin.right)
     .attr('y1', i => margin.top + (i * innerHeight) / 4 + 0.5)
     .attr('y2', i => margin.top + (i * innerHeight) / 4 + 0.5);
 
-      // 5. Bars, centered vertically
     svg
     .append('g')
     .style('fill', BAR_COLOR)
@@ -86,7 +93,6 @@ export function drawWaveform(
     .attr('height', d => y(d))
     .attr('rx', x.bandwidth() / 2);
 
-    // 6. Time axis at the bottom
     svg
     .append('g')
     .attr('transform', `translate(0, ${height - margin.bottom})`)
@@ -101,6 +107,75 @@ export function drawWaveform(
         .tickPadding(8)
     )
     .call(g => g.select('.domain').remove());
+
+    const cursor = svg
+    .append('g')
+    .attr('transform', `translate(${time(0)}, 0)`)
+    .style('pointer-events', 'none');
+
+    cursor
+    .append('rect')
+    .attr('x', -1)
+    .attr('y', margin.top)
+    .attr('width', 2)
+    .attr('height', innerHeight)
+    .style('fill', CURSOR_COLOR);
+
+    cursor
+    .append('path')
+    .attr('d', `M ${-TRIANGLE_W / 2} ${margin.top - TRIANGLE_H}
+                L ${TRIANGLE_W / 2} ${margin.top - TRIANGLE_H}
+                L 0 ${margin.top} Z`)
+    .style('fill', CURSOR_COLOR);
+
+
+    let lastX = NaN;
+    const placeCursor = (seconds: number) => {
+        const px = time(clampTime(seconds));
+        if (px === lastX) return; // nothing changed → don't touch the DOM
+        lastX = px;
+        cursor.attr('transform', `translate(${px}, 0)`);
+    };
+
+    let dragging = false;
+
+    const timer = d3.timer(() => {
+        if (dragging || !getCurrentTime) return;
+        placeCursor(getCurrentTime());
+    });
+
+    // 2. Drag to rewind: a transparent layer on top of everything catches the mouse
+    const hitArea = svg
+        .append('rect')
+        .attr('x', margin.left)
+        .attr('y', 0)
+        .attr('width', width - margin.left - margin.right)
+        .attr('height', height)
+        .style('fill', 'transparent')
+        .style('cursor', 'pointer');
+
+    hitArea.call(
+        d3.drag<SVGRectElement, undefined>()
+        .on('start', event => {
+            dragging = true;
+            hitArea.style('cursor', 'grabbing');
+            placeCursor(toSeconds(event.x));
+        })
+        .on('drag', event => {
+            placeCursor(toSeconds(event.x)); // preview only, the sound is not touched
+        })
+        .on('end', event => {
+            dragging = false;
+            hitArea.style('cursor', 'pointer');
+            onSeek?.(toSeconds(event.x));    // commit: rewind the sound
+        }),
+    );
+
     
     container.append(svg.node()!);
+
+    return () => {
+        timer.stop();               // otherwise it keeps running after unmount or a new file
+        container.replaceChildren();
+    };
 }

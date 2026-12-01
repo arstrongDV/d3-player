@@ -60,6 +60,22 @@ class AudioEngine {
         void this.context.close();
     }
 
+    getCurrentTime(): number {
+        if(!this.buffer) return 0;
+        const time = this.isPlaying ? this.context.currentTime - this.startedAt : this.offset;
+        return Math.min(time, this.buffer.duration);
+    }
+
+    seek(seconds: number): void {
+        if(!this.buffer) return;
+
+        const wasPlaying = this.isPlaying;
+        this.stopSource();
+        this.offset = Math.max(0, Math.min(seconds, this.buffer.duration));
+
+        if(wasPlaying) void this.play();
+    }
+
     private stopSource(): void {
         if (!this.source) return;
         this.source.onended = null; // a manual stop is not "track finished"

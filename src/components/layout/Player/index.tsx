@@ -24,7 +24,13 @@ function Player() {
         </p>
       )}
 
-      {player.buffer && <Waveform buffer={player.buffer} />}
+      {player.buffer && (
+        <Waveform
+            buffer={player.buffer}
+            getCurrentTime={player.getCurrentTime}
+            onSeek={player.seek}
+        />
+      )}
 
       {player.status === 'ready' && (
         <SoundEditor

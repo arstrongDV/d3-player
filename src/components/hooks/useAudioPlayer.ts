@@ -79,5 +79,13 @@ export function useAudioPlayer() {
         engineRef.current?.setVolume(value);
     }
 
-    return { status, error, buffer, isPlaying, currentTime, load, play, stop, pause, setVolume };
+    function getCurrentTime() {
+        return engineRef.current?.getCurrentTime() ?? 0;
+    }
+
+    function seek(seconds: number) {
+        engineRef.current?.seek(seconds);
+    }
+
+    return { status, error, buffer, isPlaying, currentTime, load, play, stop, pause, setVolume, getCurrentTime, seek };
 }

@@ -25,7 +25,11 @@ function Player() {
       )}
 
       {player.buffer && (
-        <Waveform buffer={player.buffer} currentTime={player.currentTime} />
+        <Waveform
+            buffer={player.buffer}
+            getCurrentTime={player.getCurrentTime}
+            onSeek={player.seek}
+        />
       )}
 
       {player.status === 'ready' && (

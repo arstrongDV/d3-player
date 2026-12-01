@@ -1,34 +1,32 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import { getPeaks } from '../../../lib/getPeaks';
 import { drawWaveform } from '../../../lib/drawWaveform';
 import style from './Waveform.module.css';
 
 type WaveformProps = {
-  buffer: AudioBuffer;
-  currentTime: number;
+    buffer: AudioBuffer;
+    getCurrentTime: () => number;
+    onSeek: (seconds: number) => void;
 };
 
-const Waveform = ({ buffer, currentTime }: WaveformProps) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const mouseCursorRef = useRef<((seconds: number) => void | null)>(null)
+const Waveform = ({ buffer, getCurrentTime, onSeek }: WaveformProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
+  // Always read the latest props, without becoming effect dependencies
+  const readTime = useEffectEvent(() => getCurrentTime());
+  const handleSeek = useEffectEvent((seconds: number) => onSeek(seconds));
+
+  useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
 
-    mouseCursorRef.current = drawWaveform(container, getPeaks(buffer, 200), buffer.duration);
+    return drawWaveform(container, getPeaks(buffer, 200), buffer.duration, {
+      getCurrentTime: () => readTime(),
+      onSeek: seconds => handleSeek(seconds),
+    });
+  }, [buffer]);
 
-    return () => {
-        container.replaceChildren();
-        mouseCursorRef.current = null;
-    }
-    }, [buffer]);
-
-    useEffect(() => {
-        mouseCursorRef.current?.(currentTime);
-    }, [currentTime]);
-
-    return <div ref={containerRef} className={style.waveform} />;
+  return <div ref={containerRef} className={style.waveform} />;
 };
 
 export default Waveform;

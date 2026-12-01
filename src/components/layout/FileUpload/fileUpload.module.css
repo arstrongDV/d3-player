@@ -57,3 +57,14 @@
   white-space: nowrap;
   border: 0;
 }
+
+.dragOver {
+  border-color: var(--color-accent);
+  border-style: solid;
+  background: var(--color-accent-soft);
+}
+
+/* Children don't receive pointer events → no false dragleave over the icon or text */
+.dropzone * {
+  pointer-events: none;
+}

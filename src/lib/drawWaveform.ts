@@ -3,22 +3,23 @@ import { formatTime } from './formatTime';
 
 export type WaveformOptions = {
   margin?: { top: number; right: number; bottom: number; left: number };
-  barGap?: number;    // 0..1: share of each slot left empty between bars
-  labelStep?: number; // seconds between time labels
+  barGap?: number;
+  labelStep?: number;
 };
 
-// Colors come from CSS variables in index.css, so the waveform follows light/dark theme.
-// They must be applied with .style(), because SVG attributes don't understand var().
-const BAR_COLOR = 'var(--wave-bar)';
+const BAR_COLOR = '#13a30e';
 const GRID_COLOR = 'var(--wave-grid)';
 const LABEL_COLOR = 'var(--wave-label)';
+const CURSOR_COLOR = '#0e91a3';
+const TRIANGLE_W = 12;
+const TRIANGLE_H = 8;
 
 export function drawWaveform(
   container: HTMLElement,
   peaks: number[],
   duration: number,
-  options: WaveformOptions = {}
-): void {
+  options: WaveformOptions = {},
+): (seconds: number) => void {
     const {
     margin = { top: 8, right: 16, bottom: 24, left: 16 },
     barGap = 0.3,
@@ -66,14 +67,13 @@ export function drawWaveform(
     grid
     .append('g')
     .selectAll('line')
-    .data(d3.range(5)) // 5 rows: top, 1/4, center, 3/4, bottom
+    .data(d3.range(5))
     .join('line')
     .attr('x1', margin.left)
     .attr('x2', width - margin.right)
     .attr('y1', i => margin.top + (i * innerHeight) / 4 + 0.5)
     .attr('y2', i => margin.top + (i * innerHeight) / 4 + 0.5);
 
-      // 5. Bars, centered vertically
     svg
     .append('g')
     .style('fill', BAR_COLOR)
@@ -86,7 +86,6 @@ export function drawWaveform(
     .attr('height', d => y(d))
     .attr('rx', x.bandwidth() / 2);
 
-    // 6. Time axis at the bottom
     svg
     .append('g')
     .attr('transform', `translate(0, ${height - margin.bottom})`)
@@ -101,6 +100,31 @@ export function drawWaveform(
         .tickPadding(8)
     )
     .call(g => g.select('.domain').remove());
+
+    const cursor = svg
+    .append('g')
+    .attr('transform', `translate(${time(0)}, 0)`)
+    .style('pointer-events', 'none');
+
+    cursor
+    .append('rect')
+    .attr('x', -1)
+    .attr('y', margin.top)
+    .attr('width', 2)
+    .attr('height', innerHeight)
+    .style('fill', CURSOR_COLOR);
+
+    cursor
+    .append('path')
+    .attr('d', `M ${-TRIANGLE_W / 2} ${margin.top - TRIANGLE_H}
+                L ${TRIANGLE_W / 2} ${margin.top - TRIANGLE_H}
+                L 0 ${margin.top} Z`)
+    .style('fill', CURSOR_COLOR);
     
     container.append(svg.node()!);
+
+    return (seconds: number) => {
+        const clamped = Math.max(0, Math.min(seconds, duration));
+        cursor.attr('transform', `translate(${time(clamped)}, 0)`);
+    };
 }

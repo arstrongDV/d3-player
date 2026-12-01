@@ -24,7 +24,7 @@ export function useAudioPlayer() {
             return;
         }
 
-        // engineRef.current?.destroy();
+        engineRef.current?.destroy();
         const engine = new AudioEngine(() => setIsPlaying(false));
         engineRef.current = engine;
 
@@ -47,7 +47,7 @@ export function useAudioPlayer() {
     async function play() {
         const engine = engineRef.current;
         if (!engine) return;
-        setIsPlaying(true); // before await, same rule as in the engine
+        setIsPlaying(true);
         await engine.play();
     }
 

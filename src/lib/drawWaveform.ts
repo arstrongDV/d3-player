@@ -7,9 +7,11 @@ export type WaveformOptions = {
   labelStep?: number; // seconds between time labels
 };
 
-const BAR_COLOR = '#03A300';
-const GRID_COLOR = '#D6E5D6';
-const LABEL_COLOR = '#95A17D';
+// Colors come from CSS variables in index.css, so the waveform follows light/dark theme.
+// They must be applied with .style(), because SVG attributes don't understand var().
+const BAR_COLOR = 'var(--wave-bar)';
+const GRID_COLOR = 'var(--wave-grid)';
+const LABEL_COLOR = 'var(--wave-label)';
 
 export function drawWaveform(
   container: HTMLElement,
@@ -49,7 +51,7 @@ export function drawWaveform(
             .attr('height', height)
             .style('display', 'block');
     
-    const grid = svg.append('g').attr('stroke', GRID_COLOR).attr('stroke-width', 0.5);
+    const grid = svg.append('g').style('stroke', GRID_COLOR).attr('stroke-width', 0.5);
 
     grid
     .append('g')
@@ -74,7 +76,7 @@ export function drawWaveform(
       // 5. Bars, centered vertically
     svg
     .append('g')
-    .attr('fill', BAR_COLOR)
+    .style('fill', BAR_COLOR)
     .selectAll('rect')
     .data(peaks)
     .join('rect')

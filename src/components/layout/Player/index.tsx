@@ -1,93 +1,36 @@
 import { useCallback, useState, useRef, type ChangeEvent } from 'react';
-import SoundDriver from './SoundDriver';
 import FileUpload from '../FileUpload';
+import { useAudioPlayer } from '../../hooks/useAudioPlayer';
+import style from './Player.module.css';
+import SoundEditor from '../SoundEditor';
 
 function Player() {
-  const soundController = useRef<undefined | SoundDriver>(undefined);
-  const [loading, setLoading] = useState(false);
-  const [isReady, setIsReady] = useState(false);
-
-  const uploadAudio = useCallback(async (event: ChangeEvent<HTMLInputElement>) => {
-    const { files } = event.target;
-
-    if (!files?.length) {
-      return;
-    }
-
-    setLoading(true);
-
-    const audioFile = files[0];
-
-    if (!audioFile || !audioFile.type.includes('audio')) {
-      throw new Error('Wrong audio file');
-    }
-
-    const soundInstance = new SoundDriver(audioFile);
-    try {
-      await soundInstance.init(document.getElementById('waveContainer'));
-      soundController.current = soundInstance;
-      setIsReady(true);
-    } catch (err: unknown) {
-      console.log(err);
-    } finally {
-      setLoading(false);
-      soundInstance.drawChart();
-    }
-  }, []);
+  const player = useAudioPlayer()
 
   const togglePlayer = useCallback(
     (type: string) => () => {
       if (type === 'play') {
-        soundController.current?.play();
+        player.play();
       } else if (type === 'stop') {
-        soundController.current?.pause(true);
+        player.pause();
       } else {
-        soundController.current?.pause();
+        player.stop();
       }
     },
     []
   );
 
-  const onVolumeChange = useCallback(
-    (event: ChangeEvent<HTMLInputElement>) => {
-      soundController.current?.changeVolume(Number(event.target.value));
-    },
-    [soundController]
-  );
-
   return (
     <div style={{ width: '100%' }}>
-      {/* {!isReady && <FileUpload />} */}
+      {player.status === 'idle' && <FileUpload onSelect={player.load} />} 
       
-      {loading && 'Loading...'}
+      {player.status == 'loading' && <p>Loading...</p>}
+      {player.status == 'error' && <p>{player.error}</p>}
 
       <div style={{ width: '100%', height: '392px' }} id="waveContainer" />
 
-      {!loading && isReady && (
-        <div id="soundEditor">
-          <div id="controllPanel">
-            <input
-              type="range"
-              onChange={onVolumeChange}
-              defaultValue={1}
-              min={-1}
-              max={1}
-              step={0.01}
-            />
-
-            <button type="button" onClick={togglePlayer('play')}>
-              Play
-            </button>
-
-            <button type="button" onClick={togglePlayer('pause')}>
-              Pause
-            </button>
-
-            <button type="button" onClick={togglePlayer('stop')}>
-              Stop
-            </button>
-          </div>
-        </div>
+      {player.status == 'ready' && (
+        <SoundEditor onVolumeChange={player.setVolume} togglePlayer={togglePlayer} />
       )}
     </div>
   );

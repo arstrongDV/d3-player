@@ -65,5 +65,5 @@ export function useAudioPlayer() {
         engineRef.current?.setVolume(value);
     }
 
-    return { status, error, buffer, isPlaying, load, play, stop, setVolume };
+    return { status, error, buffer, isPlaying, load, play, stop, pause, setVolume };
 }

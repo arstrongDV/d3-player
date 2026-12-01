@@ -1,25 +1,29 @@
 import React from 'react';
 import style from './fileUpload.module.css';
+import { UploadIcon } from '../../../assets/icons';
 
 type FileUploadProps = {
     onSelect: (file: File) => void;
 }
 
 const FileUpload = ({ onSelect }: FileUploadProps) => {
+
   return (
-    <div className={style.uploaderContainer}>
-        Choose a sound &nbsp;
-        <input
-            type="file"
+    <label className={style.uploadButton}>
+        <UploadIcon />
+        Choose a sound
+        <input 
+            type="file" 
             name="sound"
+            accept="audio/*" 
+            className={style.visuallyHidden}  
             onChange={(e) => {
                 let file = e.target.files?.[0];
                 if(file) onSelect(file);
-            }}
-            accept="audio/*"
+            }} 
         />
-    </div>
+    </label>
   )
 }
 
-export default FileUpload
+export default React.memo(FileUpload);

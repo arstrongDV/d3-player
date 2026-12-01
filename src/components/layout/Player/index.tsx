@@ -3,22 +3,10 @@ import FileUpload from '../FileUpload';
 import { useAudioPlayer } from '../../hooks/useAudioPlayer';
 import style from './Player.module.css';
 import SoundEditor from '../SoundEditor';
+import Waveform from '../Waveform';
 
 function Player() {
   const player = useAudioPlayer()
-
-  const togglePlayer = useCallback(
-    (type: string) => () => {
-      if (type === 'play') {
-        player.play();
-      } else if (type === 'stop') {
-        player.pause();
-      } else {
-        player.stop();
-      }
-    },
-    []
-  );
 
   return (
     <div style={{ width: '100%' }}>
@@ -27,10 +15,17 @@ function Player() {
       {player.status == 'loading' && <p>Loading...</p>}
       {player.status == 'error' && <p>{player.error}</p>}
 
-      <div style={{ width: '100%', height: '392px' }} id="waveContainer" />
+      {/* <div style={{ width: '100%', height: '392px' }} id="waveContainer" /> */}
+      {player.buffer && <Waveform buffer={player.buffer} />}
 
       {player.status == 'ready' && (
-        <SoundEditor onVolumeChange={player.setVolume} togglePlayer={togglePlayer} />
+        <SoundEditor
+          isPlaying={player.isPlaying}
+          onPlay={player.play}
+          onPause={player.pause}
+          onStop={player.stop}
+          onVolumeChange={player.setVolume}
+        />
       )}
     </div>
   );

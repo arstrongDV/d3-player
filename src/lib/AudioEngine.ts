@@ -1,15 +1,31 @@
 class AudioEngine {
+    /** The "audio studio": creates nodes, decodes files, has its own clock */
     private context = new AudioContext();
+
+    /** Volume knob: all sound goes through it to the speakers */
     private gain: GainNode;
+
+    /** Decoded song (samples). null = no file loaded yet */
     private buffer: AudioBuffer | null = null;
+
+    /** Current "player". One-shot: a new one is created on every play. null = nothing is playing */
     private source: AudioBufferSourceNode | null = null;
+
+    /** "Bookmark": the second of the track the next play starts from */
     private offset = 0;
+
+    /** Context time when the track "would have started at 0:00". Position = currentTime - startedAt */
     private startedAt = 0;
+
+    /** Whether it is playing now. Web Audio has no such property, so we track it ourselves */
     private isPlaying = false;
+    
+    /** Callback "track finished playing", passed in by the hook */
     private onEnded?: () => void;
 
-    constructor(onEnable?: () => void) {
-        this.onEnded = onEnable;
+
+    constructor(onEnded?: () => void) {
+        this.onEnded = onEnded;
         this.gain = this.context.createGain();
         this.gain.connect(this.context.destination);
     }
@@ -35,6 +51,8 @@ class AudioEngine {
         this.startedAt = this.context.currentTime - this.offset;
         this.isPlaying = true;
 
+        // Browsers start the context "asleep" until the user interacts with the page (autoplay policy).
+        // While suspended, there is no sound and the clock is frozen, so wake it up on the first play.
         if(this.context.state === 'suspended') {
             await this.context.resume();
         }
@@ -73,7 +91,7 @@ class AudioEngine {
         this.stopSource();
         this.offset = Math.max(0, Math.min(seconds, this.buffer.duration));
 
-        if(wasPlaying) void this.play();
+        if(wasPlaying) void this.play(); //this.play() - return Promise
     }
 
     private stopSource(): void {

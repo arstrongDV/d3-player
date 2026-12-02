@@ -10,26 +10,12 @@ export function useAudioPlayer() {
     const [error, setError] = useState<string | null>(null);
     const [buffer, setBuffer] = useState<AudioBuffer | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
-    const [currentTime, setCurrentTime] = useState(0);
 
     useEffect(() => {
         return () => {
             engineRef.current?.destroy();
         }
     }, []);
-
-    useEffect(() => {
-        if(!isPlaying) return;
-
-        let frameId = 0;
-        const tick = () => {
-            setCurrentTime(engineRef.current?.getCurrentTime() ?? 0);
-            frameId = requestAnimationFrame(tick);
-        };
-        frameId = requestAnimationFrame(tick);
-
-        return () => cancelAnimationFrame(frameId);
-    }, [isPlaying]);
 
     async function load(file: File) {
         if(!file.type.startsWith('audio/')) {
@@ -87,5 +73,5 @@ export function useAudioPlayer() {
         engineRef.current?.seek(seconds);
     }
 
-    return { status, error, buffer, isPlaying, currentTime, load, play, stop, pause, setVolume, getCurrentTime, seek };
+    return { status, error, buffer, isPlaying, load, play, stop, pause, setVolume, getCurrentTime, seek };
 }

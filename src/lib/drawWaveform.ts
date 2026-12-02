@@ -49,18 +49,22 @@ export function drawWaveform(
         .domain([0, duration])
         .range([margin.left, width - margin.right]);
 
+    // Seconds where vertical grid lines and time labels go: [0, 30, 60, ...] (every labelStep seconds)
     const ticks = d3.range(0, duration, labelStep);
 
     container.replaceChildren();
 
+    // Root <svg> element: created in memory (not on the page yet), appended to the container at the end
     const svg = d3
             .create('svg')
             .attr('width', width)
             .attr('height', height)
             .style('display', 'block');
     
+    // Group for all grid lines: color and thickness are set once here and inherited by every <line>
     const grid = svg.append('g').style('stroke', GRID_COLOR).attr('stroke-width', 0.5);
 
+    // Vertical grid lines: one per tick (0:00, 0:30, 1:00, ...), from top to bottom
     grid
     .append('g')
     .selectAll('line')
@@ -71,6 +75,7 @@ export function drawWaveform(
     .attr('y1', margin.top)
     .attr('y2', height - margin.bottom);
 
+    // Horizontal grid lines: 5 lines that split the height into 4 equal parts, from left to right
     grid
     .append('g')
     .selectAll('line')
@@ -81,6 +86,7 @@ export function drawWaveform(
     .attr('y1', i => margin.top + (i * innerHeight) / 4 + 0.5)
     .attr('y2', i => margin.top + (i * innerHeight) / 4 + 0.5);
 
+    // Waveform bars: one <rect> per peak, height = loudness, centered on the middle line
     svg
     .append('g')
     .style('fill', BAR_COLOR)
@@ -93,6 +99,7 @@ export function drawWaveform(
     .attr('height', d => y(d))
     .attr('rx', x.bandwidth() / 2);
 
+    // Time axis at the bottom: labels (0:00, 0:30, ...) under the vertical grid lines
     svg
     .append('g')
     .attr('transform', `translate(0, ${height - margin.bottom})`)
@@ -108,6 +115,7 @@ export function drawWaveform(
     )
     .call(g => g.select('.domain').remove());
 
+    // Cursor group (bar + triangle): moved as a whole via translate(x), ignores the mouse
     const cursor = svg
     .append('g')
     .attr('transform', `translate(${time(0)}, 0)`)
